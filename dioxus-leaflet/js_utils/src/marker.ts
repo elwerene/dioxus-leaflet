@@ -32,15 +32,15 @@ export async function update_marker(map_id: Id, marker_id: Id, coordinate: L.Lat
 }
 
 export async function delete_marker(map_id: Id, marker_id: Id) {
-    const l = await setup();
     const map = await get_map(map_id);
     if (!map) {
-        throw new Error(`Map with id ${map_id} not found when deleting marker ${marker_id}`);
+        _markers.delete(marker_id);
+        return;
     }
 
     const marker = _markers.get(marker_id);
     if (!marker) {
-        throw new Error(`Marker with id ${marker_id} not found when deleting`);
+        return;
     }
 
     map.removeLayer(marker);

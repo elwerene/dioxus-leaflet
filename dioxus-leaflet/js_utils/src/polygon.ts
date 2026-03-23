@@ -30,10 +30,10 @@ export async function update_polygon(map_id: Id, polygon_id: Id, coordinates: L.
 }
 
 export async function delete_polygon(map_id: Id, polygon_id: Id) {
-    const l = await setup();
     const map = await get_map(map_id);
     if (!map) {
-        throw new Error(`Map with id ${map_id} not found when deleting polygon ${polygon_id}`);
+        _gons.delete(polygon_id);
+        return;
     }
 
     _gons.delete(polygon_id);
