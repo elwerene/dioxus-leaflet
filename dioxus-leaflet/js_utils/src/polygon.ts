@@ -16,8 +16,14 @@ export async function update_polygon(map_id: Id, polygon_id: Id, coordinates: L.
         throw new Error(`Map with id ${map_id} not found when updating polygon ${polygon_id}`);
     }
 
-    const gon = _gons.get(polygon_id) ?? l.polygon([]).addTo(map);
-    _gons.set(polygon_id, gon);
+    // Ids are component scope ids, which Dioxus reuses after unmount. An entry whose layer
+    // is not on this map belongs to a removed map and is stale: replace it.
+    let gon = _gons.get(polygon_id);
+    if (!gon || !map.hasLayer(gon)) {
+        gon?.remove();
+        gon = l.polygon([]).addTo(map);
+        _gons.set(polygon_id, gon);
+    }
 
     gon.setLatLngs(coordinates);
     gon.setStyle(options);
@@ -30,11 +36,9 @@ export async function update_polygon(map_id: Id, polygon_id: Id, coordinates: L.
 }
 
 export async function delete_polygon(map_id: Id, polygon_id: Id) {
-    const map = await get_map(map_id);
-    if (!map) {
-        _gons.delete(polygon_id);
-        return;
-    }
-
+    // Do not wait for the map: when a whole map unmounts it is deleted first, get_map would
+    // then wait forever, and the stale entry would be picked up by the next polygon that
+    // gets the same (reused) id.
+    _gons.get(polygon_id)?.remove();
     _gons.delete(polygon_id);
 }
